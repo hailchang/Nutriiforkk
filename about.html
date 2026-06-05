@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=1280"/>
+  <title>About us — Nutriifork</title>
+  <link rel="stylesheet" href="assets/site.css"/>
+  <script src="assets/image-slots-data.js"></script>
+  <script src="assets/image-slot.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/chat.js"></script>
+  <style>
+    .page-about { max-width: 1080px; margin: 0 auto; padding: 48px 40px 0; }
+
+    /* Hero */
+    .about-hero {
+      padding: 32px 0 56px;
+      max-width: 760px;
+    }
+    .about-hero .eyebrow {
+      font: 700 11px/1 var(--font-sans);
+      color: var(--primary);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .about-hero h1 {
+      font: 700 56px/1.05 var(--font-sans);
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+    }
+    .about-hero p {
+      font: 400 19px/1.5 var(--font-sans);
+      color: var(--body);
+    }
+
+    /* Full-bleed photo */
+    .about-photo {
+      aspect-ratio: 2.5/1;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      margin-bottom: 80px;
+      background: var(--surface-strong);
+    }
+    .about-photo image-slot { display: block; width: 100%; height: 100%; }
+
+    /* Story two-col */
+    .story {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 64px;
+      padding: 64px 0;
+      border-top: 1px solid var(--hairline-soft);
+    }
+    .story-label {
+      font: 700 11px/1 var(--font-sans);
+      color: var(--primary);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .story h2 {
+      font: 700 36px/1.15 var(--font-sans);
+      letter-spacing: -0.8px;
+      margin: 0 0 24px;
+    }
+    .story p {
+      font: 400 17px/1.6 var(--font-sans);
+      color: var(--body);
+      margin: 0 0 18px;
+      max-width: 640px;
+    }
+    .story p:last-child { margin-bottom: 0; }
+    .story p b { color: var(--ink); font-weight: 600; }
+
+    .pull-quote {
+      font: 500 28px/1.3 var(--font-sans);
+      color: var(--ink);
+      letter-spacing: -0.4px;
+      margin: 32px 0;
+      padding-left: 24px;
+      border-left: 3px solid var(--primary);
+      max-width: 640px;
+    }
+
+    /* Mission cards */
+    .mission {
+      padding: 64px 0;
+      border-top: 1px solid var(--hairline-soft);
+    }
+    .mission-head { margin-bottom: 40px; max-width: 640px; }
+    .mission-head h2 {
+      font: 700 32px/1.15 var(--font-sans);
+      letter-spacing: -0.8px;
+      margin: 12px 0 12px;
+    }
+    .mission-head p {
+      font: 400 16px/1.5 var(--font-sans);
+      color: var(--body);
+    }
+    .mission-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .value-card {
+      padding: 32px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--hairline-soft);
+      background: #fff;
+    }
+    .value-num {
+      font: 700 13px/1 var(--font-sans);
+      color: var(--primary);
+      letter-spacing: 0.4px;
+      margin-bottom: 20px;
+    }
+    .value-card h3 {
+      font: 600 20px/1.2 var(--font-sans);
+      letter-spacing: -0.3px;
+      margin: 0 0 12px;
+    }
+    .value-card p {
+      font: 400 15px/1.55 var(--font-sans);
+      color: var(--body);
+    }
+
+    /* Stats band */
+    .stats-band {
+      background: var(--ink); color: #fff;
+      padding: 64px 56px;
+      border-radius: var(--r-lg);
+      margin: 64px 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+    .stat {
+      border-right: 1px solid rgba(255,255,255,0.1);
+      padding-right: 24px;
+    }
+    .stat:last-child { border-right: 0; }
+    .stat-num {
+      font: 700 48px/1 var(--font-sans);
+      letter-spacing: -1.6px;
+      margin-bottom: 12px;
+    }
+    .stat-lbl {
+      font: 400 14px/1.4 var(--font-sans);
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* Trust / why customers */
+    .trust-band { padding: 64px 0; border-top: 1px solid var(--hairline-soft); }
+    .trust-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+      margin-top: 40px;
+    }
+    .trust-item {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .trust-item-icon {
+      width: 44px; height: 44px;
+      border-radius: 9999px;
+      background: #fff1ee;
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 8px;
+    }
+    .trust-item h4 {
+      font: 600 16px/1.3 var(--font-sans);
+      margin: 0;
+    }
+    .trust-item p {
+      font: 400 14px/1.5 var(--font-sans);
+      color: var(--body);
+      margin: 0;
+    }
+
+    /* Team */
+    .team-band { padding: 64px 0; border-top: 1px solid var(--hairline-soft); }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+      margin-top: 40px;
+    }
+    .team-card {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .team-photo {
+      aspect-ratio: 1/1;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--surface-strong);
+    }
+    .team-photo image-slot { display: block; width: 100%; height: 100%; }
+    .team-name { font: 600 15px/1.2 var(--font-sans); }
+    .team-role { font: 400 14px/1.3 var(--font-sans); color: var(--muted); }
+
+    /* Press */
+    .press-band {
+      padding: 56px 0;
+      border-top: 1px solid var(--hairline-soft);
+      text-align: center;
+    }
+    .press-label {
+      font: 700 11px/1 var(--font-sans);
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .press-logos {
+      display: flex; justify-content: space-between; gap: 32px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .press-logos span {
+      font: 700 24px/1 var(--font-sans);
+      color: var(--muted);
+      letter-spacing: -0.4px;
+      font-style: italic;
+      flex: 1;
+      text-align: center;
+    }
+
+    /* CTA */
+    .about-cta {
+      padding: 80px 0 96px;
+      text-align: center;
+    }
+    .about-cta h2 {
+      font: 700 36px/1.15 var(--font-sans);
+      letter-spacing: -0.8px;
+      margin-bottom: 16px;
+    }
+    .about-cta p {
+      font: 400 17px/1.5 var(--font-sans);
+      color: var(--body);
+      margin-bottom: 32px;
+    }
+    .about-cta a + a { margin-left: 12px; }
+  </style>
+</head>
+<body data-screen-label="06 About">
+
+  <div data-mount-nav=""></div>
+
+  <div class="page-about">
+
+    <!-- Hero -->
+    <section class="about-hero">
+      <div class="eyebrow">About us</div>
+      <h1>We built the utensil we couldn't find.</h1>
+      <p>Nutriifork is a small hardware company that puts a jeweler-grade micro-scale inside the handle of your everyday fork — so the meal in front of you can quietly become the data behind it.</p>
+    </section>
+
+    <!-- Story -->
+    <section class="story" id="story">
+      <div class="story-label">Our story</div>
+      <div>
+        <h2>It started over breakfast.</h2>
+        <p>In the summer of 2025, Jerry, Karan, Hail, and Arjun decided they wanted to loose calories, eat healthy, and track what they ate. We used food tracking apps and hoped we would reach our goal.  We gave up a week later.</p>
+        <p>Food-tracking apps made the problem worse — they asked you to photograph plates, guess portions, scroll a database for "Greek yogurt, plain, full-fat, brand X." None of that was the food. None of it was the moment of eating.</p>
+        <div class="pull-quote">"The utensil is already in your hand. The food is already on it. The hardware should do the work — quietly."</div>
+        <p>So we built a fork. Then we made it lighter, then we added a camera, calorie tracker, and ai intellegence. Each one with a 0.1-gram scale hidden in the handle and a Bluetooth radio that does the math for you.</p>
+        <p>We made this product, hoping we would make eating stress free. And alot more accessible!</p>
+      </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission" id="mission">
+      <div class="mission-head">
+        <div class="story-label">Mission &amp; values</div>
+        <h2>Eating should stay yours.</h2>
+        <p>We don't think your meal is a metric, and we don't think your data belongs to anyone but you. Three principles guide every product decision we make.</p>
+      </div>
+
+      <div class="mission-grid">
+        <div class="value-card">
+          <div class="value-num">01 · QUIET</div>
+          <h3>The product disappears.</h3>
+          <p>No buttons to press during a meal. No haptics. No notifications. If you remember you're using it, we've failed. The utensil should feel like silverware — because it is.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">02 · PRIVATE</div>
+          <h3>Your data stays on your device.</h3>
+          <p>Voice transcripts process on-device. Gram readings sync directly to your phone — they don't pass through our servers. We can't see what you ate, and we don't want to.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-num">03 · DURABLE</div>
+          <h3>Built for a thousand mornings.</h3>
+          <p>Sealed to IPX7, dishwasher-safe to 70 °C, and rated for 2,000+ cycles. The battery is replaceable through our service program after year two. This is not disposable hardware.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-band">
+      <div class="stat">
+        <div class="stat-num">60k+</div>
+        <div class="stat-lbl">Utensils in daily use</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4.87</div>
+        <div class="stat-lbl">Average rating across 9,400+ reviews</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">0.1g</div>
+        <div class="stat-lbl">Scale precision in the handle</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">$0</div>
+        <div class="stat-lbl">App subscriptions, ever</div>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section class="trust-band">
+      <div class="story-label">Why people trust us</div>
+      <h2 style="font: 700 32px/1.15 var(--font-sans); letter-spacing: -0.8px; margin: 12px 0 0;">A few of the practical reasons.</h2>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <div class="trust-item-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h4>Two-year warranty</h4>
+          <p>Every utensil. Battery service program kicks in after year two — we replace the cell, not the whole device.</p>
+        </div>
+        <div class="trust-item">
+          <div class="trust-item-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v6h6"/></svg>
+          </div>
+          <h4>30-day no-questions returns</h4>
+          <p>Free return shipping both ways. If it isn't for you, send it back and we'll refund the order in full.</p>
+        </div>
+        <div class="trust-item">
+          <div class="trust-item-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+          </div>
+          <h4>Privacy-first by design</h4>
+          <p>On-device voice. Direct phone-to-utensil Bluetooth. We don't have a server that sees your meals.</p>
+        </div>
+        <div class="trust-item">
+          <div class="trust-item-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+          </div>
+          <h4>FDA-registered, lab-tested</h4>
+          <p>Food-contact stainless. Tested at an independent lab against a calibrated reference scale to 0.1g.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="team-band">
+      <div class="story-label">The team</div>
+      <h2 style="font: 700 32px/1.15 var(--font-sans); letter-spacing: -0.8px; margin: 12px 0 0;">Fourteen people. Most of them eat breakfast.</h2>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-photo"><image-slot id="team-1" shape="rounded" radius="14" placeholder="Team photo"></image-slot></div>
+          <div class="team-name">Mira Okafor</div>
+          <div class="team-role">Founder &amp; CEO</div>
+        </div>
+        <div class="team-card">
+          <div class="team-photo"><image-slot id="team-2" shape="rounded" radius="14" placeholder="Team photo"></image-slot></div>
+          <div class="team-name">Ren Takahashi</div>
+          <div class="team-role">Head of hardware</div>
+        </div>
+        <div class="team-card">
+          <div class="team-photo"><image-slot id="team-3" shape="rounded" radius="14" placeholder="Team photo"></image-slot></div>
+          <div class="team-name">Jordan Park</div>
+          <div class="team-role">Head of software</div>
+        </div>
+        <div class="team-card">
+          <div class="team-photo"><image-slot id="team-4" shape="rounded" radius="14" placeholder="Team photo"></image-slot></div>
+          <div class="team-name">Dr. Aisha Khan</div>
+          <div class="team-role">Clinical advisor</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Press -->
+    <section class="press-band">
+      <div class="press-label">— Seen in —</div>
+      <div class="press-logos">
+        <span>WIRED</span>
+        <span>The Verge</span>
+        <span>NYT Wirecutter</span>
+        <span>Bon Appétit</span>
+        <span>TechCrunch</span>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="about-cta">
+      <h2>Try it for thirty days.</h2>
+      <p>If it doesn't fit your morning, send it back. We'll cover shipping.</p>
+      <a href="shop.html" class="btn btn-primary btn-lg">Shop the fork</a>
+      <a href="contact.html" class="btn btn-outline btn-lg">Talk to us</a>
+    </section>
+
+  </div>
+
+  <div data-mount-footer=""></div>
+
+</body>
+</html>

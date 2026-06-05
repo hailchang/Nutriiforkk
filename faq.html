@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=1280"/>
+  <title>FAQ — Nutriifork</title>
+  <link rel="stylesheet" href="assets/site.css"/>
+  <script src="assets/image-slots-data.js"></script>
+  <script src="assets/image-slot.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/chat.js"></script>
+  <style>
+    .page-faq { max-width: 1080px; margin: 0 auto; padding: 48px 40px 64px; }
+
+    /* Hero */
+    .faq-hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+    .faq-hero .eyebrow {
+      font: 700 11px/1 var(--font-sans);
+      color: var(--primary);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .faq-hero h1 {
+      font: 700 48px/1.05 var(--font-sans);
+      letter-spacing: -1.4px;
+      margin-bottom: 16px;
+    }
+    .faq-hero p {
+      font: 400 18px/1.5 var(--font-sans);
+      color: var(--body);
+    }
+
+    /* Search */
+    .faq-search {
+      max-width: 600px;
+      margin: 0 auto 56px;
+      display: flex; align-items: center; gap: 8px;
+      background: #fff;
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      padding: 0 20px;
+      height: 56px;
+      box-shadow: var(--shadow-float);
+    }
+    .faq-search input {
+      flex: 1; border: 0; outline: none;
+      font: 400 16px/1 var(--font-sans);
+      background: transparent;
+      padding: 0;
+    }
+    .faq-search input:focus { padding: 0; border: 0; }
+    .faq-search svg { color: var(--muted); flex-shrink: 0; }
+
+    /* Categories nav */
+    .faq-cats {
+      display: flex; gap: 8px; justify-content: center;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .faq-cat-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--hairline);
+      border-radius: 9999px;
+      background: #fff;
+      color: var(--ink);
+      font: 500 14px/1 var(--font-sans);
+      cursor: pointer;
+      transition: background 150ms, border-color 150ms;
+    }
+    .faq-cat-btn:hover { border-color: var(--ink); }
+    .faq-cat-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .faq-cat-btn .count {
+      margin-left: 8px;
+      font: 500 12px/1 var(--font-sans);
+      opacity: 0.65;
+    }
+
+    /* Section heads */
+    .faq-section {
+      margin-bottom: 48px;
+      scroll-margin-top: 96px;
+    }
+    .faq-section-head {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .faq-section-icon {
+      width: 36px; height: 36px;
+      border-radius: 9999px;
+      background: #fff1ee;
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .faq-section-title {
+      font: 700 22px/1.2 var(--font-sans);
+      letter-spacing: -0.3px;
+      margin: 0;
+    }
+    .faq-section-count {
+      margin-left: auto;
+      font: 400 13px/1 var(--font-sans);
+      color: var(--muted);
+    }
+
+    /* Accordion item */
+    .qa {
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .qa summary {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 0;
+      font: 500 17px/1.4 var(--font-sans);
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+    .qa summary::-webkit-details-marker { display: none; }
+    .qa summary::after {
+      content: '';
+      margin-left: auto;
+      width: 10px; height: 10px;
+      border-right: 1.5px solid var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      transform: rotate(45deg);
+      transition: transform 200ms;
+      flex-shrink: 0;
+    }
+    .qa[open] summary::after { transform: rotate(-135deg); }
+    .qa summary:hover { color: var(--primary); }
+    .qa .answer {
+      padding: 0 36px 24px 0;
+      font: 400 15px/1.65 var(--font-sans);
+      color: var(--body);
+    }
+    .qa .answer p { margin: 0 0 12px; font: inherit; color: inherit; }
+    .qa .answer p:last-child { margin-bottom: 0; }
+    .qa .answer ul { margin: 0 0 12px; padding-left: 20px; }
+    .qa .answer li { font: 400 15px/1.6 var(--font-sans); color: var(--body); margin-bottom: 6px; }
+    .qa .answer a { color: var(--ink); }
+
+    .faq-section.hidden { display: none; }
+    .qa.hidden { display: none; }
+
+    .empty-state {
+      padding: 64px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-state h3 {
+      font: 600 18px/1.3 var(--font-sans);
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    /* Still need help banner */
+    .still-help {
+      margin-top: 64px;
+      padding: 48px 56px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: var(--r-lg);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: center;
+    }
+    .still-help h2 {
+      font: 700 28px/1.2 var(--font-sans);
+      letter-spacing: -0.5px;
+      margin: 0 0 8px;
+    }
+    .still-help p {
+      font: 400 16px/1.5 var(--font-sans);
+      color: rgba(255,255,255,0.75);
+      margin: 0;
+    }
+    .still-help-btn {
+      background: var(--primary);
+      color: #fff;
+      padding: 0 28px;
+      height: 52px;
+      border-radius: var(--r-sm);
+      font: 500 16px/1 var(--font-sans);
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 10px;
+      transition: background 150ms;
+    }
+    .still-help-btn:hover { background: var(--primary-active); }
+  </style>
+</head>
+<body data-screen-label="08 FAQ">
+
+  <div data-mount-nav=""></div>
+
+  <div class="page-faq">
+
+    <div class="faq-hero">
+      <div class="eyebrow">Help center</div>
+      <h1>Questions, answered.</h1>
+      <p>Everything we've heard so far about shipping, sizing, payments, the app, the scale, the battery, and what happens if it breaks. Can't find it? Ask us directly.</p>
+    </div>
+
+    <div class="faq-search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="faq-search-input" placeholder="Search 'battery', 'returns', 'voice'..."/>
+    </div>
+
+    <div class="faq-cats" id="faq-cats">
+      <button class="faq-cat-btn active" data-cat="all">All <span class="count">28</span></button>
+      <button class="faq-cat-btn" data-cat="shipping">Shipping</button>
+      <button class="faq-cat-btn" data-cat="returns">Returns</button>
+      <button class="faq-cat-btn" data-cat="product">The product</button>
+      <button class="faq-cat-btn" data-cat="payments">Payments</button>
+      <button class="faq-cat-btn" data-cat="app">App &amp; data</button>
+      <button class="faq-cat-btn" data-cat="warranty">Warranty</button>
+    </div>
+
+    <!-- ============================================================
+         SECTIONS
+         ============================================================ -->
+
+    <!-- SHIPPING -->
+    <section class="faq-section" data-cat="shipping" id="shipping">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="16" height="12" rx="2"/><path d="M18 10h2l2 2v4h-4"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        </div>
+        <h2 class="faq-section-title">Shipping</h2>
+        <span class="faq-section-count">5 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>How fast will my order arrive?</summary>
+        <div class="answer">
+          <p>Standard shipping arrives in 4–6 business days. Express ships in 2 business days. Overnight orders placed before 2 pm ET arrive the next day.</p>
+          <p>All orders ship from our Brooklyn warehouse. We email a tracking number the moment your fork leaves the building.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Is shipping free?</summary>
+        <div class="answer">
+          <p>Standard shipping is free on orders over $75. Below that, it's a flat $6.</p>
+          <p>Express ($12) is free on orders over $200. Overnight is always $28.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Do you ship internationally?</summary>
+        <div class="answer">
+          <p>We ship to the United States, Canada, the United Kingdom, the EU, and Australia. International orders take 7–14 business days and include duties at checkout — no surprise customs bills.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Can I change my shipping address after ordering?</summary>
+        <div class="answer">
+          <p>Yes — if your order hasn't shipped yet. Email <a href="mailto:hello@nutriifork.co">hello@nutriifork.co</a> with your order number and the new address. Once the tracking number is live, we can't reroute it.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>My package says delivered but I don't have it. What now?</summary>
+        <div class="answer">
+          <p>First, check with neighbors and your building's front desk — UPS sometimes marks delivered before the last leg. If 48 hours pass with no package, email us and we'll file a claim and ship a replacement that day.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- RETURNS -->
+    <section class="faq-section" data-cat="returns" id="returns">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v6h6"/></svg>
+        </div>
+        <h2 class="faq-section-title">Returns</h2>
+        <span class="faq-section-count">4 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>What's your return policy?</summary>
+        <div class="answer">
+          <p>Thirty days, no questions, free return shipping both ways. If the utensil doesn't fit your morning, send it back and we refund the full order.</p>
+          <p>You can return it lightly used — that's the point. We sanitize and refurbish returns into our outlet program.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>How do I start a return?</summary>
+        <div class="answer">
+          <p>Go to your <a href="#">order page</a> and click "Start a return." We'll email a prepaid UPS label within an hour. Drop the fork in the included pouch, slap on the label, and any UPS counter takes it from there.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>When will I see my refund?</summary>
+        <div class="answer">
+          <p>The refund processes the day your package arrives at our warehouse — usually 3–5 business days from when you drop it off. It hits your card 2–5 days after that, depending on your bank.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Can I exchange instead of refunding?</summary>
+        <div class="answer">
+          <p>Yes — exchanges for a different finish or model are free. We ship the new one the day we receive the old one, and any price difference is settled when the exchange completes.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- PRODUCT -->
+    <section class="faq-section" data-cat="product" id="product">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h6l3-9 3 18 3-9h3"/></svg>
+        </div>
+        <h2 class="faq-section-title">The product</h2>
+        <span class="faq-section-count">7 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>How does the scale actually work?</summary>
+        <div class="answer">
+          <p>There's a high-precision strain gauge inside the handle, calibrated against the head of the utensil. As food sits on the fork, it bends the head by a few microns. The gauge reads that bend and converts it to grams.</p>
+          <p>It's the same physics as the kitchen scale on your counter, miniaturized to fit a 22-gram handle.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>How accurate is it?</summary>
+        <div class="answer">
+          <p>0.1 g precision across a 0.1g – 300g range. We tested against a calibrated reference scale in an independent lab; mean error per scoop is 0.3g.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>How long does the battery last?</summary>
+        <div class="answer">
+          <p>14 days of typical use on the Pro line. 10–12 days on the Original. A full charge takes 90 minutes on the included USB-C dock.</p>
+          <p>The travel case (sold separately) top-ups the fork five times before you need a wall outlet — about ten weeks of meals.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Is it dishwasher-safe?</summary>
+        <div class="answer">
+          <p>Yes. All our utensils are sealed to IPX7 and rated for the top rack of any household dishwasher up to 70 °C. Avoid prolonged soaking and you're good for 2,000+ cycles.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Will it work with my left hand?</summary>
+        <div class="answer">
+          <p>Yes — the scale reads weight regardless of grip orientation. There's a "left-handed" toggle in the app that flips the voice command output if you find it more natural.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Can I use it with food I cooked myself?</summary>
+        <div class="answer">
+          <p>Of course. The utensil reads grams, full stop. To get calories, you tell the app what's on the fork — either by selecting from the database or by adding a custom dish. Once you've logged a homemade dish once, every future bite of it is automatic.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Does the voice trigger always listen?</summary>
+        <div class="answer">
+          <p>No. The mic only wakes on the hotword "Hey Nutriifork," processed entirely on-device. Audio is never sent to our servers and not stored after the response is given.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="faq-section" data-cat="payments" id="payments">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/><path d="M6 14h4"/></svg>
+        </div>
+        <h2 class="faq-section-title">Payments</h2>
+        <span class="faq-section-count">4 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>What payment methods do you accept?</summary>
+        <div class="answer">
+          <p>Visa, Mastercard, American Express, and Discover. Apple Pay and Google Pay at checkout. PayPal. And Affirm if you'd like to pay over 3 or 12 months.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>When does my card get charged?</summary>
+        <div class="answer">
+          <p>We authorize the card at checkout (a brief hold appears in your statement) and charge it the day your order ships. If we cancel or you cancel before shipping, the authorization drops off within 3 business days.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Is checkout secure?</summary>
+        <div class="answer">
+          <p>Yes. All payment data is processed through Stripe over 256-bit SSL. We are PCI-DSS compliant and never see or store your full card number — only the last four digits.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Do you offer financing?</summary>
+        <div class="answer">
+          <p>Yes — through Affirm, available at checkout. Rates range from 0% to 30% APR depending on credit. You'll see your exact monthly options after entering your details — no commitment until you confirm.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- APP & DATA -->
+    <section class="faq-section" data-cat="app" id="app">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        </div>
+        <h2 class="faq-section-title">App &amp; data</h2>
+        <span class="faq-section-count">4 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>Which phones does the app support?</summary>
+        <div class="answer">
+          <p>iOS 17 and up. Android 13 and up. The app is free, with no subscription — paying for the utensil pays for the software forever.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Where does my data live?</summary>
+        <div class="answer">
+          <p>On your phone. The utensil syncs gram readings directly to your device over Bluetooth — they don't pass through our servers. The voice trigger runs on-device. We can't see what you ate.</p>
+          <p>If you opt into iCloud or Google Drive backup, your phone uploads to your account, not ours.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Can I export my data?</summary>
+        <div class="answer">
+          <p>Yes — in CSV, in Apple Health, in Google Health Connect, or via an HL7 FHIR endpoint if you're sharing with a clinician. Export is in the app settings, one tap.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>Does it work with my dietitian?</summary>
+        <div class="answer">
+          <p>Yes. We have a free clinician portal — your dietitian creates an account, you accept a connection request, and they can view (read-only) the meals you choose to share. They never see your raw audio or any meal you mark private.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- WARRANTY -->
+    <section class="faq-section" data-cat="warranty" id="warranty">
+      <div class="faq-section-head">
+        <div class="faq-section-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h2 class="faq-section-title">Warranty &amp; care</h2>
+        <span class="faq-section-count">4 questions</span>
+      </div>
+
+      <details class="qa">
+        <summary>What's covered under warranty?</summary>
+        <div class="answer">
+          <p>Two years against defects in materials, electronics, or the seal. If something fails in normal use, we replace it — no questions, no fees.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>What if I drop it or break it?</summary>
+        <div class="answer">
+          <p>Accidents aren't covered, but we have a generous repair program. Send us the fork and a description of what happened; in most cases we can refurbish it for a flat $35 fee (parts included).</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>What about the battery after two years?</summary>
+        <div class="answer">
+          <p>Lithium-ion cells lose capacity over time. After year two, we offer a battery replacement service: $25, four-day turnaround. The cell gets recycled responsibly through our partner, Redwood Materials.</p>
+        </div>
+      </details>
+      <details class="qa">
+        <summary>How do I clean it day to day?</summary>
+        <div class="answer">
+          <p>Top-rack dishwasher is fine. If you'd rather hand-wash, warm water and dish soap. Avoid abrasive scouring pads — they'll scratch the polished steel finish. Bamboo and walnut grips should be hand-washed only.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Still need help -->
+    <div class="still-help">
+      <div>
+        <h2>Still have a question?</h2>
+        <p>The fastest way to get help is the form on our contact page. We answer every message within one business day.</p>
+      </div>
+      <a href="contact.html" class="still-help-btn">
+        Contact us
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+  </div>
+
+  <div data-mount-footer=""></div>
+
+  <script>
+    (function () {
+      const allQAs = Array.from(document.querySelectorAll('.qa'));
+      const allSecs = Array.from(document.querySelectorAll('.faq-section'));
+
+      function filter() {
+        const cat = document.querySelector('.faq-cat-btn.active').dataset.cat;
+        const q = document.getElementById('faq-search-input').value.trim().toLowerCase();
+
+        let visibleCount = 0;
+        allQAs.forEach(qa => {
+          const sec = qa.closest('.faq-section');
+          const matchesCat = cat === 'all' || sec.dataset.cat === cat;
+          const matchesQ = !q || qa.textContent.toLowerCase().includes(q);
+          const show = matchesCat && matchesQ;
+          qa.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+          // Auto-expand on search match
+          if (q && show && q.length > 2) qa.setAttribute('open', '');
+          else if (!q) qa.removeAttribute('open');
+        });
+
+        allSecs.forEach(sec => {
+          const visibleHere = sec.querySelectorAll('.qa:not(.hidden)').length;
+          sec.classList.toggle('hidden', visibleHere === 0);
+        });
+
+        // Empty state
+        let empty = document.getElementById('empty');
+        if (visibleCount === 0) {
+          if (!empty) {
+            empty = document.createElement('div');
+            empty.id = 'empty';
+            empty.className = 'empty-state';
+            empty.innerHTML = `
+              <h3>No matching questions.</h3>
+              <p>Try a different search, or <a href="contact.html">message us</a> directly.</p>
+            `;
+            document.querySelector('.faq-cats').after(empty);
+          }
+        } else if (empty) {
+          empty.remove();
+        }
+      }
+
+      document.querySelectorAll('.faq-cat-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.faq-cat-btn').forEach(x => x.classList.toggle('active', x === b));
+          filter();
+          if (b.dataset.cat !== 'all') {
+            const sec = document.getElementById(b.dataset.cat);
+            if (sec) {
+              window.scrollTo({ top: sec.offsetTop - 100, behavior: 'smooth' });
+            }
+          }
+        });
+      });
+      document.getElementById('faq-search-input').addEventListener('input', filter);
+
+      // Anchor scroll on load (faq.html#shipping etc.)
+      if (location.hash) {
+        const t = document.querySelector(location.hash);
+        if (t) setTimeout(() => window.scrollTo(0, t.offsetTop - 80), 100);
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+/* =====================================================================
+   Tare — Smart Utensil Design System
+   Foundations: colors, type tokens, radii, spacing, elevation.
+   Adapted from an Airbnb-inspired marketplace system (Rausch voltage,
+   pill search, soft rounding) for a portable smart-utensil store.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---------- Brand & accent ------------------------------------------ */
+  --primary:                #ff385c;   /* Rausch — the single brand voltage */
+  --primary-active:         #e00b41;   /* Pressed CTA */
+  --primary-disabled:       #ffd1da;   /* Disabled CTA tint */
+  --primary-error-text:     #c13515;
+  --primary-error-text-hov: #b32505;
+
+  --accent-luxe:            #460479;   /* Sub-brand: "Tare Pro" tier */
+  --accent-plus:            #92174d;   /* Sub-brand: limited editions */
+
+  /* ---------- Surface ------------------------------------------------- */
+  --canvas:                 #ffffff;
+  --surface-soft:           #f7f7f7;
+  --surface-strong:         #f2f2f2;
+  --surface-card:           #ffffff;
+
+  /* ---------- Hairlines & borders ------------------------------------ */
+  --hairline:               #dddddd;
+  --hairline-soft:          #ebebeb;
+  --border-strong:          #c1c1c1;
+
+  /* ---------- Text ---------------------------------------------------- */
+  --ink:                    #222222;   /* Primary text — never pure black */
+  --body:                   #3f3f3f;   /* Secondary running text */
+  --muted:                  #6a6a6a;   /* Sub-titles, inactive tabs */
+  --muted-soft:             #929292;   /* Disabled text */
+  --on-primary:             #ffffff;
+  --on-dark:                #ffffff;
+
+  /* ---------- Semantic ----------------------------------------------- */
+  --legal-link:             #428bff;
+  --star-rating:            #222222;   /* Ratings render in ink, never gold */
+  --scrim:                  rgba(0,0,0,0.5);
+
+  /* ---------- Radii --------------------------------------------------- */
+  --r-none:                 0;
+  --r-xs:                   4px;
+  --r-sm:                   8px;
+  --r-md:                   14px;
+  --r-lg:                   20px;
+  --r-xl:                   32px;
+  --r-full:                 9999px;
+
+  /* ---------- Spacing scale (4px base, 2px micro) --------------------- */
+  --s-xxs:                  2px;
+  --s-xs:                   4px;
+  --s-sm:                   8px;
+  --s-md:                   12px;
+  --s-base:                 16px;
+  --s-lg:                   24px;
+  --s-xl:                   32px;
+  --s-xxl:                  48px;
+  --s-section:              64px;
+
+  /* ---------- Elevation (one tier only) ------------------------------ */
+  --shadow-float:
+    rgba(0,0,0,0.02) 0 0 0 1px,
+    rgba(0,0,0,0.04) 0 2px 6px 0,
+    rgba(0,0,0,0.1)  0 4px 8px 0;
+
+  /* ---------- Type family ------------------------------------------- */
+  /* Airbnb Cereal VF is proprietary. Inter is the documented open-source
+     substitute. Adjust display line-height down ~2% to match Cereal's
+     tighter cap height. */
+  --font-sans: 'Inter', 'Airbnb Cereal VF', Circular, -apple-system,
+               system-ui, Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* =====================================================================
+   Type tokens — direct from the system spec.
+   ===================================================================== */
+
+.t-rating-display {
+  font: 700 64px/1.1 var(--font-sans);
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.t-display-xl {
+  font: 700 28px/1.43 var(--font-sans);
+  color: var(--ink);
+}
+.t-display-lg {
+  font: 500 22px/1.18 var(--font-sans);
+  letter-spacing: -0.44px;
+  color: var(--ink);
+}
+.t-display-md {
+  font: 700 21px/1.43 var(--font-sans);
+  color: var(--ink);
+}
+.t-display-sm {
+  font: 600 20px/1.20 var(--font-sans);
+  letter-spacing: -0.18px;
+  color: var(--ink);
+}
+.t-title-md  { font: 600 16px/1.25 var(--font-sans); color: var(--ink); }
+.t-title-sm  { font: 500 16px/1.25 var(--font-sans); color: var(--ink); }
+.t-body-md   { font: 400 16px/1.5  var(--font-sans); color: var(--ink); }
+.t-body-sm   { font: 400 14px/1.43 var(--font-sans); color: var(--ink); }
+.t-caption   { font: 500 14px/1.29 var(--font-sans); color: var(--ink); }
+.t-caption-sm{ font: 400 13px/1.23 var(--font-sans); color: var(--muted); }
+.t-badge     { font: 600 11px/1.18 var(--font-sans); color: var(--ink); }
+.t-micro     { font: 700 12px/1.33 var(--font-sans); color: var(--ink); }
+.t-uppercase {
+  font: 700 8px/1.25 var(--font-sans);
+  letter-spacing: 0.32px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.t-button-md { font: 500 16px/1.25 var(--font-sans); }
+.t-button-sm { font: 500 14px/1.29 var(--font-sans); }
+.t-link      { font: 400 14px/1.43 var(--font-sans); color: var(--ink); text-decoration: underline; }
+.t-nav-link  { font: 600 16px/1.25 var(--font-sans); color: var(--ink); }
+
+/* =====================================================================
+   Semantic element styles — drop-in for plain HTML.
+   ===================================================================== */
+
+html, body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 { font: 700 28px/1.43 var(--font-sans); color: var(--ink); margin: 0; }
+h2 { font: 700 22px/1.18 var(--font-sans); color: var(--ink); letter-spacing: -0.44px; margin: 0; }
+h3 { font: 700 21px/1.43 var(--font-sans); color: var(--ink); margin: 0; }
+h4 { font: 600 20px/1.20 var(--font-sans); color: var(--ink); letter-spacing: -0.18px; margin: 0; }
+h5 { font: 600 16px/1.25 var(--font-sans); color: var(--ink); margin: 0; }
+
+p  { font: 400 16px/1.5 var(--font-sans); color: var(--body); margin: 0; }
+small { font: 400 13px/1.23 var(--font-sans); color: var(--muted); }
+
+a  { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { text-decoration: underline; }
+
+hr { border: 0; border-top: 1px solid var(--hairline); margin: var(--s-lg) 0; }
+
+button {
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+/* =====================================================================
+   A few utility-flavored helpers used across UI kits.
+   ===================================================================== */
+
+.surface-canvas  { background: var(--canvas); }
+.surface-soft    { background: var(--surface-soft); }
+.surface-strong  { background: var(--surface-strong); }
+.float           { box-shadow: var(--shadow-float); }
+.hairline        { border: 1px solid var(--hairline); }
+.hairline-soft   { border: 1px solid var(--hairline-soft); }

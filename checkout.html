@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=1280"/>
+  <title>Checkout — Nutriifork</title>
+  <link rel="stylesheet" href="assets/site.css"/>
+  <script src="assets/image-slots-data.js"></script>
+  <script src="assets/image-slot.js"></script>
+  <script src="assets/site.js"></script>
+  <script src="assets/chat.js"></script>
+  <style>
+    .page-checkout { max-width: 1080px; margin: 0 auto; padding: 32px 40px 64px; }
+
+    /* Checkout steps */
+    .checkout-stepper {
+      display: flex; gap: 0;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .checkout-step {
+      display: flex; align-items: center; gap: 12px;
+      padding-right: 32px;
+    }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 9999px;
+      background: var(--surface-strong);
+      color: var(--muted);
+      font: 600 14px/1 var(--font-sans);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .checkout-step.active .step-num { background: var(--ink); color: #fff; }
+    .checkout-step.done .step-num { background: #1f6d2e; color: #fff; }
+    .step-label { font: 500 14px/1.2 var(--font-sans); color: var(--muted); }
+    .checkout-step.active .step-label { color: var(--ink); font-weight: 600; }
+    .checkout-step.done .step-label { color: var(--ink); }
+    .step-line {
+      flex: 1; height: 1px;
+      background: var(--hairline);
+      margin-right: 32px;
+    }
+
+    .checkout-layout {
+      display: grid; grid-template-columns: 1fr 380px;
+      gap: 48px;
+    }
+    .form-col { min-width: 0; }
+    .panel {
+      padding: 24px 0 32px;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .panel:first-child { padding-top: 0; }
+    .panel:last-child { border-bottom: 0; }
+    .panel h2 {
+      font: 700 22px/1.2 var(--font-sans);
+      letter-spacing: -0.3px;
+      margin: 0 0 6px;
+    }
+    .panel .panel-sub {
+      font: 400 14px/1.4 var(--font-sans);
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Guest/account toggle */
+    .auth-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .auth-card {
+      padding: 20px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: border-color 150ms;
+    }
+    .auth-card:hover { border-color: var(--border-strong); }
+    .auth-card.active {
+      border-color: var(--ink);
+      border-width: 2px;
+      padding: 19px;
+    }
+    .auth-card-head {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 6px;
+    }
+    .auth-card-title {
+      font: 600 15px/1.2 var(--font-sans); color: var(--ink);
+    }
+    .auth-card-radio {
+      width: 18px; height: 18px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9999px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .auth-card.active .auth-card-radio {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+    .auth-card.active .auth-card-radio::after {
+      content: ''; position: absolute;
+      top: 3px; left: 3px; width: 8px; height: 8px;
+      border-radius: 9999px; background: #fff;
+    }
+    .auth-card-body {
+      font: 400 13px/1.4 var(--font-sans); color: var(--muted);
+    }
+
+    /* Form grid */
+    .form-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field-label {
+      font: 500 13px/1 var(--font-sans);
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .field input, .field select { font-size: 15px; }
+
+    /* Address-saved card */
+    .saved-card {
+      padding: 14px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+      font: 400 14px/1.4 var(--font-sans);
+    }
+    .saved-card b { font-weight: 600; color: var(--ink); }
+    .saved-card .saved-edit {
+      margin-left: auto;
+      font: 500 13px/1 var(--font-sans);
+      color: var(--ink); text-decoration: underline;
+      background: transparent; border: 0; cursor: pointer;
+    }
+
+    /* Shipping methods */
+    .ship-methods {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-top: 12px;
+    }
+    .ship-method {
+      padding: 14px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px 1fr auto;
+      gap: 12px; align-items: center;
+    }
+    .ship-method.active { border-color: var(--ink); border-width: 2px; padding: 13px 15px; }
+    .ship-method input { margin: 0; appearance: auto; width: 18px; height: 18px; padding: 0; }
+    .ship-method input:focus { padding: 0; border-width: 1px; }
+    .ship-method-name { font: 600 14px/1.2 var(--font-sans); color: var(--ink); }
+    .ship-method-eta { font: 400 13px/1.3 var(--font-sans); color: var(--muted); margin-top: 2px; }
+    .ship-method-price { font: 600 14px/1.2 var(--font-sans); }
+
+    /* Payment tabs */
+    .pay-tabs {
+      display: flex; gap: 8px;
+      padding: 4px;
+      background: var(--surface-soft);
+      border-radius: var(--r-sm);
+      margin-bottom: 20px;
+    }
+    .pay-tab {
+      flex: 1;
+      padding: 10px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      font: 500 13px/1 var(--font-sans);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pay-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .pay-pane { display: none; }
+    .pay-pane.active { display: block; }
+
+    .card-input-wrap {
+      position: relative;
+    }
+    .card-input-wrap .card-brand {
+      position: absolute;
+      right: 14px; top: 50%; transform: translateY(-50%);
+      font: 700 11px/1 var(--font-sans);
+      color: var(--muted);
+      padding: 4px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+    }
+
+    .wallet-btn {
+      width: 100%; height: 56px;
+      background: #000; color: #fff;
+      border: 0; border-radius: var(--r-sm);
+      font: 600 16px/1 var(--font-sans);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .wallet-btn.paypal { background: #ffc439; color: #003087; }
+    .wallet-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 24px 0;
+      font: 400 12px/1 var(--font-sans);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .wallet-divider::before, .wallet-divider::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: var(--hairline);
+    }
+
+    /* Checkbox row */
+    .check-row {
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-top: 16px;
+      font: 400 14px/1.4 var(--font-sans);
+      color: var(--ink);
+    }
+    .check-row input { width: 18px; height: 18px; margin: 0; appearance: auto; flex-shrink: 0; padding: 0; }
+    .check-row input:focus { padding: 0; border-width: 1px; }
+    .check-row a { color: var(--ink); text-decoration: underline; }
+
+    /* Trust badges */
+    .trust-badges {
+      display: flex; align-items: center; gap: 16px;
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--surface-soft);
+      border-radius: var(--r-sm);
+    }
+    .trust-badge {
+      display: flex; align-items: center; gap: 8px;
+      font: 400 12px/1.3 var(--font-sans);
+      color: var(--muted);
+    }
+    .trust-badge svg { color: var(--ink); }
+
+    /* Place order */
+    .place-order {
+      width: 100%; height: 56px;
+      background: var(--primary); color: #fff;
+      border: 0; border-radius: var(--r-sm);
+      font: 500 17px/1 var(--font-sans);
+      cursor: pointer;
+      margin-top: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background 150ms;
+    }
+    .place-order:hover { background: var(--primary-active); }
+    .place-order svg { color: #fff; }
+
+    /* ====================== Summary rail ====================== */
+    .order-rail {
+      position: sticky; top: 100px;
+      align-self: start;
+      background: #fff;
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 24px;
+      box-shadow: var(--shadow-float);
+    }
+    .order-rail h3 {
+      font: 600 17px/1.2 var(--font-sans);
+      margin: 0 0 16px;
+    }
+    .order-item {
+      display: grid; grid-template-columns: 56px 1fr auto;
+      gap: 12px; align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline-soft);
+    }
+    .order-item-photo {
+      width: 56px; height: 56px;
+      border-radius: var(--r-sm); overflow: hidden;
+      background: var(--surface-strong);
+      position: relative;
+    }
+    .order-item-qty {
+      position: absolute; top: -6px; right: -6px;
+      width: 22px; height: 22px;
+      border-radius: 9999px;
+      background: var(--ink); color: #fff;
+      font: 600 12px/1 var(--font-sans);
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+    }
+    .order-item-name { font: 600 14px/1.2 var(--font-sans); color: var(--ink); }
+    .order-item-meta { font: 400 12px/1.3 var(--font-sans); color: var(--muted); margin-top: 2px; }
+    .order-item-price { font: 500 14px/1 var(--font-sans); color: var(--ink); }
+
+    .sline {
+      display: flex; justify-content: space-between;
+      font: 400 14px/1.5 var(--font-sans);
+      padding: 6px 0;
+    }
+    .sline.total {
+      font: 600 18px/1.2 var(--font-sans);
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px; margin-top: 10px;
+      letter-spacing: -0.2px;
+    }
+
+    /* Confirmation */
+    .confirm {
+      max-width: 640px;
+      margin: 64px auto;
+      text-align: center;
+    }
+    .confirm-check {
+      width: 80px; height: 80px;
+      border-radius: 9999px;
+      background: #e6f7e9;
+      color: #1f6d2e;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 24px;
+    }
+    .confirm h1 {
+      font: 700 36px/1.1 var(--font-sans);
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+    .confirm-sub {
+      font: 400 17px/1.5 var(--font-sans);
+      color: var(--body);
+      margin-bottom: 32px;
+    }
+    .confirm-meta {
+      display: inline-flex; gap: 32px;
+      padding: 20px 32px;
+      background: var(--surface-soft);
+      border-radius: var(--r-md);
+      margin-bottom: 32px;
+      text-align: left;
+    }
+    .confirm-meta-label { font: 400 13px/1 var(--font-sans); color: var(--muted); }
+    .confirm-meta-val { font: 600 16px/1.2 var(--font-sans); color: var(--ink); margin-top: 4px; letter-spacing: -0.2px; }
+  </style>
+</head>
+<body data-screen-label="05 Checkout">
+
+  <div data-mount-nav=""></div>
+
+  <div class="page-checkout" id="checkout-root"></div>
+
+  <div data-mount-footer=""></div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('checkout-root');
+
+      const state = {
+        step: 1,                 // 1 = info, 2 = shipping, 3 = payment, 4 = done
+        authMode: 'guest',
+        email: '',
+        firstName: '', lastName: '',
+        address1: '', address2: '', city: '', region: 'NY', postal: '', country: 'US',
+        phone: '',
+        shippingMethod: 'standard',
+        paymentMethod: 'card',
+        cardNumber: '', cardExp: '', cardCvv: '', cardName: '',
+        marketing: true,
+        saveInfo: false,
+      };
+      const SHIPPING = {
+        standard: { label: 'Standard shipping', eta: '4–6 business days', price: 0, freeAbove: 75 },
+        express:  { label: 'Express shipping',  eta: '2 business days', price: 12, freeAbove: 200 },
+        overnight:{ label: 'Overnight',         eta: 'Next business day', price: 28, freeAbove: 9999 },
+      };
+
+      function getTotals() {
+        const items = SWS.readCart();
+        let subtotal = 0;
+        items.forEach(i => {
+          const p = SWS.getProduct(i.productId);
+          if (p) subtotal += SWS.priceFor(i.productId, i.finish) * i.qty;
+        });
+        const sh = SHIPPING[state.shippingMethod];
+        const shipping = subtotal >= sh.freeAbove ? 0 : sh.price;
+        const tax = +((subtotal + shipping) * 0.08).toFixed(2);
+        const total = +(subtotal + shipping + tax).toFixed(2);
+        return { items, subtotal, shipping, tax, total };
+      }
+
+      function render() {
+        if (state.step === 4) return renderConfirmation();
+
+        const t = getTotals();
+        if (t.items.length === 0 && state.step !== 4) {
+          root.innerHTML = `
+            <div style="text-align: center; padding: 96px 24px;">
+              <h1>Your cart is empty.</h1>
+              <p style="margin: 16px 0 32px;">Add something to your cart before checking out.</p>
+              <a href="shop.html" class="btn btn-primary btn-lg">Shop products</a>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="checkout-stepper">
+            <div class="checkout-step ${state.step>=1?'active':''} ${state.step>1?'done':''}">
+              <div class="step-num">${state.step>1?'✓':'1'}</div>
+              <div class="step-label">Information</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="checkout-step ${state.step>=2?'active':''} ${state.step>2?'done':''}">
+              <div class="step-num">${state.step>2?'✓':'2'}</div>
+              <div class="step-label">Shipping</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="checkout-step ${state.step>=3?'active':''}">
+              <div class="step-num">3</div>
+              <div class="step-label">Payment</div>
+            </div>
+          </div>
+
+          <div class="checkout-layout">
+            <div class="form-col">
+              ${renderStep()}
+            </div>
+            <aside class="order-rail">
+              ${renderOrderRail(t)}
+            </aside>
+          </div>
+        `;
+
+        wire();
+      }
+
+      function renderStep() {
+        if (state.step === 1) return renderInfoStep();
+        if (state.step === 2) return renderShippingStep();
+        if (state.step === 3) return renderPaymentStep();
+      }
+
+      function renderInfoStep() {
+        return `
+          <div class="panel">
+            <h2>Contact &amp; shipping</h2>
+            <div class="panel-sub">We'll email your receipt and shipping updates here.</div>
+
+            <div class="auth-toggle">
+              <div class="auth-card ${state.authMode==='guest'?'active':''}" data-auth="guest">
+                <div class="auth-card-head">
+                  <div class="auth-card-radio"></div>
+                  <div class="auth-card-title">Guest checkout</div>
+                </div>
+                <div class="auth-card-body">Fastest. No password required.</div>
+              </div>
+              <div class="auth-card ${state.authMode==='account'?'active':''}" data-auth="account">
+                <div class="auth-card-head">
+                  <div class="auth-card-radio"></div>
+                  <div class="auth-card-title">Create account</div>
+                </div>
+                <div class="auth-card-body">Track orders, save addresses, sync to the app.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label class="field-label">Email</label>
+                <input type="email" data-bind="email" value="${state.email}" placeholder="you@somewhere.com"/>
+              </div>
+              ${state.authMode === 'account' ? `
+                <div class="field full">
+                  <label class="field-label">Create a password</label>
+                  <input type="password" placeholder="8+ characters"/>
+                </div>
+              ` : ''}
+              <div class="field">
+                <label class="field-label">First name</label>
+                <input type="text" data-bind="firstName" value="${state.firstName}"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Last name</label>
+                <input type="text" data-bind="lastName" value="${state.lastName}"/>
+              </div>
+              <div class="field full">
+                <label class="field-label">Address</label>
+                <input type="text" data-bind="address1" value="${state.address1}" placeholder="Street address"/>
+              </div>
+              <div class="field full">
+                <input type="text" data-bind="address2" value="${state.address2}" placeholder="Apt, suite, etc. (optional)"/>
+              </div>
+              <div class="field">
+                <label class="field-label">City</label>
+                <input type="text" data-bind="city" value="${state.city}"/>
+              </div>
+              <div class="field">
+                <label class="field-label">State / Region</label>
+                <input type="text" data-bind="region" value="${state.region}"/>
+              </div>
+              <div class="field">
+                <label class="field-label">ZIP / Postal</label>
+                <input type="text" data-bind="postal" value="${state.postal}"/>
+              </div>
+              <div class="field">
+                <label class="field-label">Country</label>
+                <select data-bind="country">
+                  <option value="US" ${state.country==='US'?'selected':''}>United States</option>
+                  <option value="CA" ${state.country==='CA'?'selected':''}>Canada</option>
+                  <option value="UK" ${state.country==='UK'?'selected':''}>United Kingdom</option>
+                  <option value="DE" ${state.country==='DE'?'selected':''}>Germany</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label class="field-label">Phone <span style="color: var(--muted); font-weight: 400;">— for delivery updates</span></label>
+                <input type="tel" data-bind="phone" value="${state.phone}" placeholder="+1 (555) 555-5555"/>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" data-bind="marketing" ${state.marketing?'checked':''}/>
+              <span>Send me occasional product updates and recipes. We don't share your email.</span>
+            </label>
+
+            <button class="place-order" id="step-next">
+              Continue to shipping
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderShippingStep() {
+        const t = getTotals();
+        return `
+          <div class="panel">
+            <h2>Shipping to</h2>
+            <div class="saved-card">
+              <div>
+                <b>${state.firstName} ${state.lastName}</b><br/>
+                ${state.address1}${state.address2 ? ', ' + state.address2 : ''}<br/>
+                ${state.city}, ${state.region} ${state.postal} · ${state.country}
+              </div>
+              <button class="saved-edit" id="edit-info">Edit</button>
+            </div>
+
+            <div class="saved-card">
+              <div>
+                <b>Email</b> · ${state.email}<br/>
+                <span style="color: var(--muted);">${state.phone || 'No phone on file'}</span>
+              </div>
+              <button class="saved-edit" id="edit-info-2">Edit</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Shipping method</h2>
+            <div class="panel-sub">All orders ship from our Brooklyn warehouse. Tracking number sent the day your fork leaves.</div>
+            <div class="ship-methods">
+              ${Object.entries(SHIPPING).map(([k, s]) => `
+                <label class="ship-method ${k===state.shippingMethod?'active':''}">
+                  <input type="radio" name="ship" value="${k}" ${k===state.shippingMethod?'checked':''}/>
+                  <div>
+                    <div class="ship-method-name">${s.label}</div>
+                    <div class="ship-method-eta">${s.eta}${k==='standard' && t.subtotal>=s.freeAbove ? ' · Free' : ''}</div>
+                  </div>
+                  <div class="ship-method-price">${t.subtotal>=s.freeAbove ? 'Free' : '$'+s.price.toFixed(2)}</div>
+                </label>
+              `).join('')}
+            </div>
+            <button class="place-order" id="step-next">
+              Continue to payment
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderPaymentStep() {
+        return `
+          <div class="panel">
+            <h2>Payment</h2>
+            <div class="panel-sub">All payments are processed securely. We never store your card details.</div>
+
+            <button class="wallet-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2c-1.5 0-2.5 1-3 2-.5 1 0 2 1 2s2-1 2-2c0-1-.5-2 0-2zm-3 6c-2 0-3 1-5 1s-3-1-5-1c-2 0-4 1.5-4 5 0 4 2 9 5 9 1.5 0 2-1 4-1s2.5 1 4 1c3 0 5-5 5-9 0-3-2-5-4-5z"/></svg>
+              Pay with Apple Pay
+            </button>
+            <div class="wallet-divider">or pay with card</div>
+
+            <div class="pay-tabs">
+              <button class="pay-tab ${state.paymentMethod==='card'?'active':''}" data-pay="card">Credit card</button>
+              <button class="pay-tab ${state.paymentMethod==='paypal'?'active':''}" data-pay="paypal">PayPal</button>
+              <button class="pay-tab ${state.paymentMethod==='affirm'?'active':''}" data-pay="affirm">Affirm</button>
+            </div>
+
+            <div class="pay-pane ${state.paymentMethod==='card'?'active':''}">
+              <div class="form-grid">
+                <div class="field full">
+                  <label class="field-label">Card number</label>
+                  <div class="card-input-wrap">
+                    <input type="text" data-bind="cardNumber" value="${state.cardNumber}" placeholder="1234 1234 1234 1234"/>
+                    <div class="card-brand">VISA</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label">Expiry</label>
+                  <input type="text" data-bind="cardExp" value="${state.cardExp}" placeholder="MM / YY"/>
+                </div>
+                <div class="field">
+                  <label class="field-label">CVV</label>
+                  <input type="text" data-bind="cardCvv" value="${state.cardCvv}" placeholder="3 digits"/>
+                </div>
+                <div class="field full">
+                  <label class="field-label">Name on card</label>
+                  <input type="text" data-bind="cardName" value="${state.cardName}"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="pay-pane ${state.paymentMethod==='paypal'?'active':''}">
+              <button class="wallet-btn paypal" style="margin-top: 8px;">
+                Continue with PayPal
+              </button>
+              <div style="margin-top: 12px; font: 400 13px/1.4 var(--font-sans); color: var(--muted);">You'll be redirected to PayPal to complete payment, then returned here.</div>
+            </div>
+
+            <div class="pay-pane ${state.paymentMethod==='affirm'?'active':''}">
+              <div style="padding: 24px; background: var(--surface-soft); border-radius: var(--r-sm); margin-top: 8px;">
+                <div style="font: 600 16px/1.2 var(--font-sans);">Pay over 3 or 12 months</div>
+                <div style="margin-top: 8px; font: 400 14px/1.5 var(--font-sans); color: var(--body);">Rates from 0% – 30% APR. Subject to credit check. You'll see your monthly options after entering your details.</div>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox"/>
+              <span>Billing address is the same as shipping address.</span>
+            </label>
+          </div>
+
+          <div class="panel">
+            <h2>Almost there</h2>
+            <div class="trust-badges">
+              <div class="trust-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+                SSL 256-bit encryption
+              </div>
+              <div class="trust-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M9 12l2 2 4-4"/></svg>
+                PCI-DSS compliant
+              </div>
+              <div class="trust-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v6h6"/></svg>
+                30-day refund
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="terms-check"/>
+              <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</span>
+            </label>
+
+            <button class="place-order" id="place-order">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+              Place order — $${getTotals().total.toFixed(2)}
+            </button>
+            <div style="font: 400 12px/1.4 var(--font-sans); color: var(--muted); text-align: center; margin-top: 12px;">
+              Your card will be charged when your order ships.
+            </div>
+          </div>
+        `;
+      }
+
+      function renderOrderRail(t) {
+        return `
+          <h3>Order summary · ${t.items.length} ${t.items.length===1?'item':'items'}</h3>
+          ${t.items.map(item => {
+            const p = SWS.getProduct(item.productId);
+            return `
+              <div class="order-item">
+                <div class="order-item-photo">
+                  ${SWS.imgSlot('co-' + p.id, p.name)}
+                  <div class="order-item-qty">${item.qty}</div>
+                </div>
+                <div>
+                  <div class="order-item-name">${p.name}</div>
+                  <div class="order-item-meta">${item.finish || ''}${item.size && item.size !== 'Standard' ? ' · ' + item.size : ''}</div>
+                </div>
+                <div class="order-item-price">$${(SWS.priceFor(item.productId, item.finish) * item.qty).toFixed(2)}</div>
+              </div>
+            `;
+          }).join('')}
+          <div style="height: 8px;"></div>
+          <div class="sline"><span>Subtotal</span><span>$${t.subtotal.toFixed(2)}</span></div>
+          <div class="sline"><span>Shipping</span><span>${t.shipping===0?'Free':'$'+t.shipping.toFixed(2)}</span></div>
+          <div class="sline"><span>Tax</span><span>$${t.tax.toFixed(2)}</span></div>
+          <div class="sline total"><span>Total</span><span>$${t.total.toFixed(2)}</span></div>
+        `;
+      }
+
+      function renderConfirmation() {
+        const t = getTotals();
+        const orderId = '#TR' + (10000 + Math.floor(Math.random() * 90000));
+        SWS.clearCart();
+        root.innerHTML = `
+          <div class="confirm">
+            <div class="confirm-check">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <h1>Your order is on its way.</h1>
+            <p class="confirm-sub">We'll text when it ships from our Brooklyn warehouse. A receipt is on its way to <b>${state.email || 'your inbox'}</b>.</p>
+
+            <div class="confirm-meta">
+              <div>
+                <div class="confirm-meta-label">Order number</div>
+                <div class="confirm-meta-val">${orderId}</div>
+              </div>
+              <div>
+                <div class="confirm-meta-label">Estimated arrival</div>
+                <div class="confirm-meta-val">${state.shippingMethod === 'overnight' ? 'Tomorrow' : state.shippingMethod === 'express' ? 'In 2 days' : 'In 4–6 days'}</div>
+              </div>
+              <div>
+                <div class="confirm-meta-label">Order total</div>
+                <div class="confirm-meta-val">$${t.total.toFixed(2)}</div>
+              </div>
+            </div>
+
+            <div>
+              <a href="index.html" class="btn btn-primary btn-lg">Back to home</a>
+              <a href="contact.html" class="btn btn-outline btn-lg" style="margin-left: 8px;">Track order</a>
+            </div>
+
+            <div style="margin-top: 48px; padding: 24px; background: var(--surface-soft); border-radius: var(--r-md); text-align: left;">
+              <div style="font: 600 14px/1.2 var(--font-sans); margin-bottom: 8px;">While you wait — download the app</div>
+              <div style="font: 400 14px/1.5 var(--font-sans); color: var(--body);">Your utensil pairs with the Nutriifork app for iOS and Android. Download it now to see your data the moment your utensil arrives.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function wire() {
+        document.querySelectorAll('[data-bind]').forEach(el => {
+          const key = el.dataset.bind;
+          if (el.type === 'checkbox') {
+            el.addEventListener('change', () => { state[key] = el.checked; });
+          } else {
+            el.addEventListener('input', () => { state[key] = el.value; });
+          }
+        });
+        document.querySelectorAll('[data-auth]').forEach(c => {
+          c.addEventListener('click', () => {
+            state.authMode = c.dataset.auth;
+            render();
+          });
+        });
+        document.querySelectorAll('[data-pay]').forEach(b => {
+          b.addEventListener('click', () => {
+            state.paymentMethod = b.dataset.pay;
+            render();
+          });
+        });
+        document.querySelectorAll('input[name="ship"]').forEach(r => {
+          r.addEventListener('change', () => { state.shippingMethod = r.value; render(); });
+        });
+        const ei = document.getElementById('edit-info');
+        const ei2 = document.getElementById('edit-info-2');
+        const editInfo = () => { state.step = 1; render(); };
+        if (ei) ei.addEventListener('click', editInfo);
+        if (ei2) ei2.addEventListener('click', editInfo);
+
+        const next = document.getElementById('step-next');
+        if (next) next.addEventListener('click', () => {
+          // Light validation
+          if (state.step === 1) {
+            if (!state.email || !state.firstName || !state.address1 || !state.city || !state.postal) {
+              alert('Please fill in the required fields to continue.');
+              return;
+            }
+          }
+          state.step++;
+          window.scrollTo(0, 0);
+          render();
+        });
+
+        const place = document.getElementById('place-order');
+        if (place) place.addEventListener('click', () => {
+          const terms = document.getElementById('terms-check');
+          if (terms && !terms.checked) {
+            alert('Please agree to the Terms of Service and Privacy Policy.');
+            return;
+          }
+          if (state.paymentMethod === 'card' && (!state.cardNumber || !state.cardExp || !state.cardCvv)) {
+            alert('Please complete your payment details.');
+            return;
+          }
+          state.step = 4;
+          window.scrollTo(0, 0);
+          render();
+        });
+      }
+
+      window.addEventListener('sws:cart-changed', () => {
+        if (state.step < 4) render();
+      });
+      render();
+    })();
+  </script>
+
+</body>
+</html>
